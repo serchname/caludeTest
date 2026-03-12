@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 电商网站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 15px 0; }
+        .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+        .navbar-brand { font-size: 24px; font-weight: 700; color: #667eea; text-decoration: none; }
+        .navbar-nav a { color: #333; text-decoration: none; margin-left: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        .cart-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+        .cart-main { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .cart-header { display: grid; grid-template-columns: 50px 1fr 100px 150px 100px 80px; gap: 20px; padding: 15px 0; border-bottom: 1px solid #eee; font-weight: 600; color: #333; }
+        .cart-item { display: grid; grid-template-columns: 50px 1fr 100px 150px 100px 80px; gap: 20px; padding: 20px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .cart-item:last-child { border-bottom: none; }
+        .product-info { display: flex; gap: 15px; align-items: center; }
+        .product-image { width: 80px; height: 80px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .product-name { font-size: 14px; color: #333; line-height: 1.4; }
+        .quantity-control { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 5px; width: fit-content; }
+        .quantity-control button { width: 32px; height: 32px; border: none; background: #f5f5f5; cursor: pointer; font-size: 16px; }
+        .quantity-control button:hover { background: #e0e0e0; }
+        .quantity-control input { width: 50px; height: 32px; border: none; text-align: center; font-size: 14px; }
+        .price, .total { font-size: 16px; color: #333; font-weight: 600; }
+        .total { color: #e4393c; font-weight: 700; }
+        .delete-btn { color: #999; cursor: pointer; border: none; background: none; font-size: 14px; }
+        .delete-btn:hover { color: #ff4d4f; }
+        .cart-summary { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); height: fit-content; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; }
+        .summary-total { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 2px solid #eee; font-size: 18px; font-weight: 700; }
+        .summary-total .amount { color: #e4393c; font-size: 24px; }
+        .btn-checkout { width: 100%; padding: 15px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; }
+        .btn-checkout:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,107,107,0.4); }
+        .checkbox { width: 20px; height: 20px; cursor: pointer; }
+        .empty-cart { text-align: center; padding: 60px 0; color: #999; }
+        .empty-cart a { color: #667eea; text-decoration: none; }
+        .actions { display: flex; gap: 10px; margin-bottom: 15px; }
+        .action-btn { padding: 8px 16px; border: 1px solid #ddd; background: white; border-radius: 5px; cursor: pointer; font-size: 13px; }
+        .action-btn:hover { background: #f5f5f5; }
+        .message { position: fixed; top: 20px; right: 20px; padding: 15px 25px; border-radius: 5px; color: white; font-weight: 500; z-index: 1000; }
+        .message-success { background: #52c41a; }
+        .message-error { background: #ff4d4f; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">电商网站</a>
+            <div class="navbar-nav">
+                <a href="/">首页</a>
+                <a href="/product/list">全部商品</a>
+                <a href="/cart" style="color: #667eea;">购物车</a>
+                <a href="/order/list">我的订单</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 style="margin-bottom: 20px; font-size: 24px;">我的购物车</h1>
+
+        <div id="cartContent">
+            <!-- 由 JS 动态加载 -->
+        </div>
+    </div>
+
+    <script>
+        let cartItems = [];
+
+        async function loadCart() {
+            try {
+                const res = await fetch('/api/cart/list');
+                const result = await res.json();
+                if (result.code === 200) {
+                    cartItems = result.data || [];
+                    renderCart();
+                }
+            } catch (error) {
+                console.error('加载购物车失败:', error);
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartContent');
+            if (cartItems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <p style="font-size: 64px; margin-bottom: 20px;">🛒</p>
+                        <p style="margin-bottom: 20px;">购物车还是空的</p>
+                        <a href="/product/list">去逛逛 →</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const checkedCount = cartItems.filter(i => i.checked === 1).length;
+            const allChecked = checkedCount === cartItems.length;
+            const total = cartItems.filter(i => i.checked === 1)
+                .reduce((sum, i) => sum + parseFloat(i.totalPrice), 0);
+
+            container.innerHTML = `
+                <div class="cart-layout">
+                    <div class="cart-main">
+                        <div class="cart-header">
+                            <label><input type="checkbox" class="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAll(this.checked)"></label>
+                            <span>商品信息</span>
+                            <span>单价</span>
+                            <span>数量</span>
+                            <span>小计</span>
+                            <span>操作</span>
+                        </div>
+                        ${cartItems.map(item => `
+                            <div class="cart-item">
+                                <label><input type="checkbox" class="checkbox" data-id="${item.productId}" ${item.checked === 1 ? 'checked' : ''} onchange="toggleOne('${item.productId}', this.checked)"></label>
+                                <div class="product-info">
+                                    <div class="product-image">📦</div>
+                                    <div class="product-name">${item.productName}</div>
+                                </div>
+                                <div class="price">¥${item.productPrice}</div>
+                                <div class="quantity-control">
+                                    <button onclick="changeQty('${item.productId}', -1)">-</button>
+                                    <input type="number" value="${item.quantity}" min="1" onchange="updateQty('${item.productId}', this.value)">
+                                    <button onclick="changeQty('${item.productId}', 1)">+</button>
+                                </div>
+                                <div class="total">¥${item.totalPrice}</div>
+                                <button class="delete-btn" onclick="removeItem('${item.productId}')">删除</button>
+                            </div>
+                        `).join('')}
+                        <div class="actions">
+                            <button class="action-btn" onclick="clearCart()">清空购物车</button>
+                        </div>
+                    </div>
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>已选商品</span>
+                            <span>${checkedCount} 件</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>商品总额</span>
+                            <span>¥${total.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-total">
+                            <span>应付金额</span>
+                            <span class="amount">¥${total.toFixed(2)}</span>
+                        </div>
+                        <button class="btn-checkout" onclick="checkout()">去结算</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAll(checked) {
+            fetch(`/api/cart/check-all?checked=${checked ? 1 : 0}`, { method: 'PUT' })
+                .then(() => loadCart());
+        }
+
+        function toggleOne(productId, checked) {
+            fetch(`/api/cart/check/${productId}?checked=${checked ? 1 : 0}`, { method: 'PUT' })
+                .then(() => loadCart());
+        }
+
+        function changeQty(productId, delta) {
+            const item = cartItems.find(i => i.productId == productId);
+            if (!item) return;
+            const newQty = item.quantity + delta;
+            if (newQty < 1) return;
+            if (newQty > item.stock) {
+                showMessage('库存不足', 'error');
+                return;
+            }
+            updateQty(productId, newQty);
+        }
+
+        async function updateQty(productId, quantity) {
+            quantity = parseInt(quantity);
+            if (quantity < 1) return;
+
+            try {
+                const res = await fetch('/api/cart/update', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productId: productId, quantity: quantity })
+                });
+                const result = await res.json();
+                if (result.code === 200) {
+                    loadCart();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('更新失败', 'error');
+            }
+        }
+
+        async function removeItem(productId) {
+            if (!confirm('确定删除此商品吗？')) return;
+            try {
+                const res = await fetch(`/api/cart/remove/${productId}`, { method: 'DELETE' });
+                const result = await res.json();
+                if (result.code === 200) {
+                    loadCart();
+                    showMessage('删除成功', 'success');
+                }
+            } catch (error) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        async function clearCart() {
+            if (!confirm('确定清空购物车吗？')) return;
+            try {
+                const res = await fetch('/api/cart/clear', { method: 'POST' });
+                const result = await res.json();
+                if (result.code === 200) {
+                    loadCart();
+                    showMessage('清空成功', 'success');
+                }
+            } catch (error) {
+                showMessage('操作失败', 'error');
+            }
+        }
+
+        function checkout() {
+            const checkedItems = cartItems.filter(i => i.checked === 1);
+            if (checkedItems.length === 0) {
+                showMessage('请选择商品', 'error');
+                return;
+            }
+            const productIds = checkedItems.map(i => i.productId).join(',');
+            window.location.href = `/order/create?productIds=${productIds}`;
+        }
+
+        function showMessage(msg, type) {
+            const div = document.createElement('div');
+            div.className = `message message-${type}`;
+            div.textContent = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        loadCart();
+    </script>
+</body>
+</html>

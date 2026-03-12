@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建订单 - 电商网站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 15px 0; }
+        .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+        .navbar-brand { font-size: 24px; font-weight: 700; color: #667eea; text-decoration: none; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .section { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .section-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .form-group input { width: 100%; padding: 10px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .product-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .product-image { width: 80px; height: 80px; background: #f5f7fa; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .product-info { flex: 1; }
+        .product-name { font-size: 14px; color: #333; margin-bottom: 8px; }
+        .product-price { color: #e4393c; font-weight: 600; }
+        .product-qty { color: #666; font-size: 13px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px; }
+        .summary-total { display: flex; justify-content: space-between; padding: 15px 0; border-top: 2px solid #eee; font-size: 18px; font-weight: 700; margin-top: 10px; }
+        .summary-total .amount { color: #e4393c; font-size: 24px; }
+        .btn-submit { width: 100%; padding: 15px; background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 20px; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,107,107,0.4); }
+        .message { position: fixed; top: 20px; right: 20px; padding: 15px 25px; border-radius: 5px; color: white; z-index: 1000; }
+        .message-success { background: #52c41a; }
+        .message-error { background: #ff4d4f; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">电商网站</a>
+            <div style="display: flex; gap: 20px;">
+                <a href="/" style="color: #333; text-decoration: none;">首页</a>
+                <a href="/product/list" style="color: #333; text-decoration: none;">商品</a>
+                <a href="/cart" style="color: #333; text-decoration: none;">购物车</a>
+                <a href="/order/list" style="color: #333; text-decoration: none;">订单</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 style="margin-bottom: 20px; font-size: 24px;">确认订单</h1>
+
+        <form id="orderForm">
+            <div class="section">
+                <h2 class="section-title">收货信息</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>收货人姓名 *</label>
+                        <input type="text" id="receiverName" required placeholder="请输入收货人姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>收货人电话 *</label>
+                        <input type="tel" id="receiverPhone" required placeholder="请输入收货人电话">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>收货人地址 *</label>
+                    <input type="text" id="receiverAddress" required placeholder="请输入详细收货地址">
+                </div>
+                <div class="form-group">
+                    <label>订单备注</label>
+                    <input type="text" id="remark" placeholder="选填：对本订单的说明（如配送时间要求等）">
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">商品清单</h2>
+                <div id="productList"></div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">订单汇总</h2>
+                <div class="summary-row">
+                    <span>商品总额</span>
+                    <span id="subtotal">¥0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>运费</span>
+                    <span id="freight">¥0.00</span>
+                </div>
+                <div class="summary-total">
+                    <span>应付金额</span>
+                    <span class="amount" id="total">¥0.00</span>
+                </div>
+                <button type="submit" class="btn-submit">提交订单</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let products = [], total = 0;
+
+        async function loadOrderData() {
+            const params = new URLSearchParams(window.location.search);
+            const productIds = params.get('productIds');
+            const productId = params.get('productId');
+            const quantity = params.get('quantity') || 1;
+
+            if (productIds) {
+                // 从购物车结算
+                const ids = productIds.split(',');
+                const res = await fetch('/api/cart/checked');
+                const result = await res.json();
+                if (result.code === 200) {
+                    products = result.data.filter(p => ids.includes(String(p.productId)));
+                }
+            } else if (productId) {
+                // 直接购买
+                const res = await fetch(`/api/product/${productId}`);
+                const result = await res.json();
+                if (result.code === 200) {
+                    const p = result.data;
+                    products = [{
+                        productId: p.id,
+                        productName: p.name,
+                        productPrice: p.price,
+                        quantity: parseInt(quantity),
+                        totalPrice: p.price * quantity
+                    }];
+                }
+            }
+
+            if (products.length === 0) {
+                showMessage('没有可选商品', 'error');
+                setTimeout(() => window.location.href = '/cart', 1000);
+                return;
+            }
+
+            renderProducts();
+            calculateTotal();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productList');
+            container.innerHTML = products.map(p => `
+                <div class="product-item">
+                    <div class="product-image">📦</div>
+                    <div class="product-info">
+                        <div class="product-name">${p.productName}</div>
+                        <div class="product-price">¥${p.productPrice}</div>
+                        <div class="product-qty">x ${p.quantity}</div>
+                    </div>
+                    <div style="font-weight: 600; color: #e4393c;">
+                        ¥${(p.productPrice * p.quantity).toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function calculateTotal() {
+            total = products.reduce((sum, p) => sum + (p.productPrice * p.quantity), 0);
+            document.getElementById('subtotal').textContent = '¥' + total.toFixed(2);
+            document.getElementById('freight').textContent = '¥0.00';
+            document.getElementById('total').textContent = '¥' + total.toFixed(2);
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const orderData = {
+                receiverName: document.getElementById('receiverName').value,
+                receiverPhone: document.getElementById('receiverPhone').value,
+                receiverAddress: document.getElementById('receiverAddress').value,
+                remark: document.getElementById('remark').value,
+                freightAmount: 0
+            };
+
+            // 检查是从购物车还是直接购买
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('productIds')) {
+                orderData.cartItemIds = products.map(p => p.id);
+            } else {
+                orderData.productId = products[0].productId;
+                orderData.quantity = products[0].quantity;
+            }
+
+            try {
+                const res = await fetch('/api/order/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                const result = await res.json();
+
+                if (result.code === 200) {
+                    showMessage('订单创建成功', 'success');
+                    setTimeout(() => {
+                        window.location.href = `/order/detail?orderNo=${result.data}`;
+                    }, 1000);
+                } else {
+                    showMessage(result.message || '创建失败', 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误', 'error');
+            }
+        });
+
+        function showMessage(msg, type) {
+            const div = document.createElement('div');
+            div.className = `message message-${type}`;
+            div.textContent = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        loadOrderData();
+    </script>
+</body>
+</html>

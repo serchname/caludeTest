@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 电商网站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .navbar { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 15px 0; }
+        .navbar-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; }
+        .navbar-brand { font-size: 24px; font-weight: 700; color: #667eea; text-decoration: none; }
+        .navbar-nav a { color: #333; text-decoration: none; margin-left: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        .breadcrumb { margin-bottom: 20px; color: #666; }
+        .breadcrumb a { color: #667eea; text-decoration: none; }
+        .detail-layout { display: grid; grid-template-columns: 450px 1fr; gap: 40px; background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .product-image-main { width: 100%; height: 450px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 120px; }
+        .product-info h1 { font-size: 24px; color: #333; margin-bottom: 15px; }
+        .product-desc { color: #666; font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+        .price-box { background: #fff5f5; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .current-price { font-size: 32px; font-weight: 700; color: #e4393c; }
+        .original-price { font-size: 16px; color: #999; text-decoration: line-through; margin-left: 10px; }
+        .stock { color: #666; margin-top: 10px; font-size: 14px; }
+        .sales { color: #666; margin-top: 5px; font-size: 14px; }
+        .quantity-box { margin: 20px 0; display: flex; align-items: center; gap: 15px; }
+        .quantity-box label { font-weight: 500; color: #333; }
+        .quantity-input { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 5px; width: fit-content; }
+        .quantity-input button { width: 40px; height: 40px; border: none; background: #f5f5f5; cursor: pointer; font-size: 18px; }
+        .quantity-input button:hover { background: #e0e0e0; }
+        .quantity-input input { width: 60px; height: 40px; border: none; text-align: center; font-size: 16px; }
+        .action-buttons { display: flex; gap: 15px; margin-top: 20px; }
+        .btn { padding: 15px 40px; border: none; border-radius: 5px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-cart { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-cart:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(102,126,234,0.4); }
+        .btn-buy { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%); color: white; }
+        .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,107,107,0.4); }
+        .detail-section { margin-top: 40px; background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .detail-section h2 { font-size: 20px; margin-bottom: 20px; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 10px; display: inline-block; }
+        .message { position: fixed; top: 20px; right: 20px; padding: 15px 25px; border-radius: 5px; color: white; font-weight: 500; z-index: 1000; animation: slideIn 0.3s; }
+        .message-success { background: #52c41a; }
+        .message-error { background: #ff4d4f; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="navbar-brand">电商网站</a>
+            <div class="navbar-nav">
+                <a href="/">首页</a>
+                <a href="/product/list">全部商品</a>
+                <a href="/cart">购物车</a>
+                <a href="/order/list">我的订单</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">首页</a> &gt; <a href="/product/list">商品列表</a> &gt; <span id="breadcrumbName">商品详情</span>
+        </div>
+
+        <div class="detail-layout">
+            <div class="product-image-main" id="productImage">📦</div>
+            <div class="product-info">
+                <h1 id="productName">商品名称</h1>
+                <p class="product-desc" id="productDesc">商品描述</p>
+                <div class="price-box">
+                    <span class="current-price" id="productPrice">¥0.00</span>
+                    <span class="original-price" id="productOriginalPrice"></span>
+                </div>
+                <div class="stock">库存：<span id="productStock">0</span></div>
+                <div class="sales">销量：<span id="productSales">0</span></div>
+
+                <div class="quantity-box">
+                    <label>购买数量</label>
+                    <div class="quantity-input">
+                        <button onclick="changeQty(-1)">-</button>
+                        <input type="number" id="quantity" value="1" min="1" readonly>
+                        <button onclick="changeQty(1)">+</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-cart" onclick="addToCart()">加入购物车</button>
+                    <button class="btn btn-buy" onclick="buyNow()">立即购买</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2>商品详情</h2>
+            <div id="productDetail" style="line-height: 1.8; color: #666;"></div>
+        </div>
+    </div>
+
+    <script>
+        let product = null, maxStock = 0;
+
+        async function loadProduct() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (!id) { window.location.href = '/product/list'; return; }
+
+            const res = await fetch(`/api/product/${id}`);
+            const result = await res.json();
+            if (result.code === 200) {
+                product = result.data;
+                maxStock = product.stock;
+                renderProduct();
+            } else {
+                showMessage('商品不存在', 'error');
+                setTimeout(() => window.location.href = '/product/list', 1500);
+            }
+        }
+
+        function renderProduct() {
+            document.getElementById('productName').textContent = product.name;
+            document.getElementById('productDesc').textContent = product.description || '暂无描述';
+            document.getElementById('productPrice').textContent = '¥' + product.price;
+            document.getElementById('productOriginalPrice').textContent = product.originalPrice ? '¥' + product.originalPrice : '';
+            document.getElementById('productStock').textContent = product.stock;
+            document.getElementById('productSales').textContent = product.sales;
+            document.getElementById('productDetail').textContent = product.detail || '暂无商品详情';
+            document.getElementById('breadcrumbName').textContent = product.name;
+        }
+
+        function changeQty(delta) {
+            const input = document.getElementById('quantity');
+            let val = parseInt(input.value) + delta;
+            val = Math.max(1, Math.min(val, maxStock));
+            input.value = val;
+        }
+
+        async function addToCart() {
+            const quantity = parseInt(document.getElementById('quantity').value);
+
+            // 检查登录
+            const userRes = await fetch('/api/user/current');
+            const userResult = await userRes.json();
+            if (userResult.code !== 200 || !userResult.data) {
+                showMessage('请先登录', 'error');
+                setTimeout(() => window.location.href = '/login', 1000);
+                return;
+            }
+
+            const res = await fetch('/api/cart/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId: product.id, quantity: quantity })
+            });
+            const result = await res.json();
+
+            if (result.code === 200) {
+                showMessage('已添加到购物车', 'success');
+            } else {
+                showMessage(result.message || '添加失败', 'error');
+            }
+        }
+
+        function buyNow() {
+            const quantity = document.getElementById('quantity').value;
+            window.location.href = `/order/create?productId=${product.id}&quantity=${quantity}`;
+        }
+
+        function showMessage(msg, type) {
+            const div = document.createElement('div');
+            div.className = `message message-${type}`;
+            div.textContent = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        loadProduct();
+    </script>
+</body>
+</html>
