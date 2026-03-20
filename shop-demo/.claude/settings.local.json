@@ -5,7 +5,25 @@
       "Bash(mvn dependency:resolve:*)",
       "mcp__ide__getDiagnostics",
       "Bash(mvn idea:idea:*)",
-      "Bash(mvn test-compile:*)"
+      "Bash(mvn test-compile:*)",
+      "Bash(java -version)",
+      "Bash(mvn -version)",
+      "Bash(mysql -uroot -proot -e \"SHOW DATABASES;\" 2>&1)",
+      "Bash(mysql -uroot -proot -e \"CREATE DATABASE IF NOT EXISTS shop_demo DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\" 2>&1)",
+      "Bash(mysql -uroot -proot --default-character-set=utf8mb4 -e \"USE shop_demo; SOURCE E:/claude/firstClaudeProject/shop-demo/src/main/resources/schema.sql\" 2>&1)",
+      "Bash(powershell \"Stop-Process -Id 5976 -Force\")",
+      "Bash(mvn spring-boot:run)",
+      "Bash(netstat -ano | findstr :8080 | findstr LISTENING)",
+      "Bash(powershell -Command \"Stop-Process -Id 23852 -Force\")",
+      "Bash(netstat -ano | findstr :8080)",
+      "Bash(taskkill /F /PID 9272)",
+      "Bash(Stop-Process -Id 9272 -Force)",
+      "Bash(powershell -Command \"Stop-Process -Id 9272 -Force\")",
+      "Bash(powershell -Command \"Invoke-WebRequest -Uri 'https://static.cpolar.com/downloads/cpolar-stable-windows-amd64.zip' -OutFile 'E:/claude/firstClaudeProject/cpolar.zip'\")",
+      "Bash(powershell -Command \"Invoke-WebRequest -Uri 'https://www.cpolar.com/downloads/cpolar-stable-windows-amd64.zip' -OutFile 'E:/claude/firstClaudeProject/cpolar.zip'\")",
+      "Bash(powershell -Command \"Invoke-WebRequest -Uri 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe' -OutFile 'E:/claude/firstClaudeProject/cloudflared.exe'\")",
+      "Bash(mvn compile:*)",
+      "WebSearch"
     ]
   }
 }

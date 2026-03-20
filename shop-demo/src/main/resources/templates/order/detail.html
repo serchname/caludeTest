@@ -210,13 +210,24 @@
         }
 
         async function payOrder(orderNo) {
-            const res = await fetch(`/api/order/${orderNo}/pay`, { method: 'POST' });
+            // 调用支付宝支付接口
+            const res = await fetch(`/api/alipay/trade/${orderNo}`);
             const result = await res.json();
-            if (result.code === 200) {
-                alert('支付成功');
-                loadOrderDetail();
+
+            if (result.code === 200 && result.data) {
+                // 创建一个临时表单提交到支付宝
+                const div = document.createElement('div');
+                div.innerHTML = result.data;
+                const form = div.querySelector('form');
+                if (form) {
+                    form.target = '_self';
+                    document.body.appendChild(form);
+                    form.submit();
+                } else {
+                    alert('支付表单生成失败');
+                }
             } else {
-                alert(result.message || '支付失败');
+                alert(result.message || '创建支付链接失败');
             }
         }
 

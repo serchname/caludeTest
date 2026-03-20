@@ -53,9 +53,26 @@ mybatis-plus:
 
 # 日志配置
 logging:
+  file:
+    name: logs/shop-demo.log
+    max-size: 10MB
+    max-history: 30
   level:
     root: info
     com.xs.shop: debug
     com.xs.shop.mapper: debug
+    com.xs.shop.controller: debug
+    com.xs.shop.service: debug
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+
+# 支付宝配置 (沙箱环境)
+alipay:
+  app-id: "2024000000000000"
+  gateway-url: "https://openapi-sandbox.dl.alipaydev.com/gateway.do"
+  private-key: "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7R4k3Lj8m5N2K"
+  alipay-public-key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuUeR0k"
+  sign-type: "RSA2"
+  return-url: "http://localhost:8080/api/alipay/return"
+  notify-url: "http://localhost:8080/api/alipay/notify"

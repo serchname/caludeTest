@@ -101,4 +101,16 @@ public class Order extends BaseEntity {
      */
     @TableField("cancel_time")
     private LocalDateTime cancelTime;
+
+    /**
+     * 支付宝交易号
+     */
+    @TableField("trade_no")
+    private String tradeNo;
+
+    /**
+     * 支付方式：1-支付宝，2-微信
+     */
+    @TableField("pay_type")
+    private Integer payType;
 }

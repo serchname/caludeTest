@@ -101,21 +101,29 @@
         let products = [], total = 0;
 
         async function loadOrderData() {
+            console.log('开始加载订单数据...');
             const params = new URLSearchParams(window.location.search);
             const productIds = params.get('productIds');
             const productId = params.get('productId');
             const quantity = params.get('quantity') || 1;
 
+            console.log('URL 参数:', { productIds, productId, quantity });
+
             if (productIds) {
                 // 从购物车结算
+                console.log('从购物车结算，商品 IDs:', productIds);
                 const ids = productIds.split(',');
                 const res = await fetch('/api/cart/checked');
+                console.log('购物车选中商品响应:', res.status);
                 const result = await res.json();
+                console.log('购物车选中商品数据:', result);
                 if (result.code === 200) {
                     products = result.data.filter(p => ids.includes(String(p.productId)));
+                    console.log('过滤后的商品:', products);
                 }
             } else if (productId) {
                 // 直接购买
+                console.log('直接购买，商品 ID:', productId, '数量:', quantity);
                 const res = await fetch(`/api/product/${productId}`);
                 const result = await res.json();
                 if (result.code === 200) {
@@ -179,18 +187,28 @@
             const params = new URLSearchParams(window.location.search);
             if (params.get('productIds')) {
                 orderData.cartItemIds = products.map(p => p.id);
+                console.log('从购物车提交，cartItemIds:', orderData.cartItemIds);
             } else {
                 orderData.productId = products[0].productId;
                 orderData.quantity = products[0].quantity;
+                console.log('直接购买，productId:', orderData.productId, 'quantity:', orderData.quantity);
             }
 
+            console.log('订单数据:', JSON.stringify(orderData));
+
             try {
+                console.log('发送订单请求...');
                 const res = await fetch('/api/order/create', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
                     body: JSON.stringify(orderData)
                 });
+                console.log('响应状态:', res.status);
                 const result = await res.json();
+                console.log('响应数据:', result);
 
                 if (result.code === 200) {
                     showMessage('订单创建成功', 'success');
@@ -198,10 +216,12 @@
                         window.location.href = `/order/detail?orderNo=${result.data}`;
                     }, 1000);
                 } else {
+                    console.error('订单创建失败:', result.message);
                     showMessage(result.message || '创建失败', 'error');
                 }
             } catch (error) {
-                showMessage('网络错误', 'error');
+                console.error('订单提交错误:', error);
+                showMessage('网络错误：' + error.message, 'error');
             }
         });
 

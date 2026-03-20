@@ -90,4 +90,12 @@ public class PageController {
     public String orderCreate() {
         return "order/create";
     }
+
+    /**
+     * 支付结果页
+     */
+    @GetMapping("/order/result")
+    public String orderResult() {
+        return "order/result";
+    }
 }
