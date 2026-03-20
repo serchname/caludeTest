@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付结果 - 电商网站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 500px; width: 100%; padding: 20px; }
+        .card { background: white; border-radius: 10px; padding: 40px 30px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .success-icon { width: 80px; height: 80px; margin: 0 auto 20px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .error-icon { width: 80px; height: 80px; margin: 0 auto 20px; background: #ffebee; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .title { font-size: 24px; font-weight: 600; margin-bottom: 10px; color: #333; }
+        .success-title { color: #4caf50; }
+        .error-title { color: #ff4d4f; }
+        .message { font-size: 14px; color: #666; margin-bottom: 30px; line-height: 1.6; }
+        .info-box { background: #f5f7fa; border-radius: 5px; padding: 15px; margin-bottom: 25px; text-align: left; }
+        .info-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #e0e0e0; }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #666; }
+        .info-value { color: #333; font-weight: 500; }
+        .btn { display: inline-block; padding: 12px 30px; border-radius: 5px; font-size: 14px; cursor: pointer; border: none; margin: 5px; text-decoration: none; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-secondary { background: #f5f5f5; color: #333; }
+        .btn:hover { opacity: 0.9; }
+        .loading { text-align: center; padding: 40px; }
+        .spinner { width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #667eea; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="resultContent">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p style="color: #666;">正在加载支付结果...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadPaymentResult() {
+            const params = new URLSearchParams(window.location.search);
+            const orderNo = params.get('orderNo');
+
+            if (!orderNo) {
+                renderError('订单号不存在', '请从订单详情页发起支付');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/order/${orderNo}`);
+                const result = await res.json();
+
+                if (result.code !== 200 || !result.data) {
+                    renderError('订单不存在', '请检查订单号是否正确');
+                    return;
+                }
+
+                renderResult(result.data);
+            } catch (e) {
+                renderError('加载失败', '网络错误，请刷新页面重试');
+            }
+        }
+
+        function renderResult(order) {
+            const statusTexts = ['待支付', '已支付', '已发货', '已完成', '已取消'];
+            const isSuccess = order.status === 1 || order.status === 2 || order.status === 3;
+
+            const container = document.getElementById('resultContent');
+            container.innerHTML = `
+                <div class="card">
+                    ${isSuccess ? `
+                        <div class="success-icon">✓</div>
+                        <h1 class="title success-title">支付成功</h1>
+                    ` : `
+                        <div class="error-icon">!</div>
+                        <h1 class="title error-title">支付未完成</h1>
+                    `}
+
+                    <p class="message">
+                        ${isSuccess
+                            ? '恭喜您，订单已支付成功！我们将尽快为您安排发货。'
+                            : order.status === 0
+                                ? '订单尚未支付，您可以选择继续支付或取消订单。'
+                                : order.status === 4
+                                    ? '订单已取消，如有需要请重新下单。'
+                                    : '订单状态异常，请联系客服。'
+                        }
+                    </p>
+
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="info-label">订单号</span>
+                            <span class="info-value">${order.orderNo}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">订单状态</span>
+                            <span class="info-value">${statusTexts[order.status] || '未知'}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">实付金额</span>
+                            <span class="info-value" style="color: #e4393c; font-weight: 600;">¥${order.payAmount}</span>
+                        </div>
+                        ${order.tradeNo ? `
+                        <div class="info-row">
+                            <span class="info-label">交易流水号</span>
+                            <span class="info-value">${order.tradeNo}</span>
+                        </div>
+                        ` : ''}
+                        ${order.paymentTime ? `
+                        <div class="info-row">
+                            <span class="info-label">支付时间</span>
+                            <span class="info-value">${order.paymentTime.replace('T', ' ')}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div>
+                        ${order.status === 0 ? `
+                            <a href="javascript:void(0)" class="btn btn-primary" onclick="payOrder('${order.orderNo}')">继续支付</a>
+                        ` : ''}
+                        <a href="/order/list" class="btn btn-secondary">查看订单</a>
+                        <a href="/product/list" class="btn btn-primary">继续购物</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderError(title, message) {
+            const container = document.getElementById('resultContent');
+            container.innerHTML = `
+                <div class="card">
+                    <div class="error-icon">!</div>
+                    <h1 class="title error-title">${title}</h1>
+                    <p class="message">${message}</p>
+                    <div>
+                        <a href="/order/list" class="btn btn-secondary">查看订单</a>
+                        <a href="/" class="btn btn-primary">返回首页</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function payOrder(orderNo) {
+            const res = await fetch(`/api/alipay/trade/${orderNo}`);
+            const result = await res.json();
+
+            if (result.code === 200 && result.data) {
+                const div = document.createElement('div');
+                div.innerHTML = result.data;
+                const form = div.querySelector('form');
+                if (form) {
+                    form.target = '_self';
+                    document.body.appendChild(form);
+                    form.submit();
+                } else {
+                    alert('支付表单生成失败');
+                }
+            } else {
+                alert(result.message || '创建支付链接失败');
+            }
+        }
+
+        loadPaymentResult();
+    </script>
+</body>
+</html>

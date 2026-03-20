@@ -1,0 +1,26 @@
+2026/03/12 21:51:50 [emerg] 21884#6172: bind() to 0.0.0.0:80 failed (10013: An attempt was made to access a socket in a way forbidden by its access permissions)
+2026/03/12 21:51:50 [emerg] 21884#6172: bind() to 0.0.0.0:80 failed (10013: An attempt was made to access a socket in a way forbidden by its access permissions)
+2026/03/12 21:51:50 [emerg] 21884#6172: bind() to 0.0.0.0:80 failed (10013: An attempt was made to access a socket in a way forbidden by its access permissions)
+2026/03/12 21:53:25 [notice] 11484#18836: using the "select" event method
+2026/03/12 21:53:25 [notice] 11484#18836: using the "select" event method
+2026/03/12 21:53:25 [notice] 11484#18836: nginx/1.24.0
+2026/03/12 21:53:25 [notice] 11484#18836: nginx/1.24.0
+2026/03/12 21:53:25 [info] 11484#18836: OS: 260200 build:9200, "", suite:300, type:1
+2026/03/12 21:53:25 [notice] 11484#18836: start worker processes
+2026/03/12 21:53:25 [notice] 11484#18836: start worker processes
+2026/03/12 21:53:25 [notice] 11484#18836: start worker process 18596
+2026/03/12 21:53:25 [notice] 11484#18836: start worker process 18596
+2026/03/12 21:53:25 [notice] 18596#13116: nginx/1.24.0
+2026/03/12 21:53:25 [notice] 18596#13116: nginx/1.24.0
+2026/03/12 21:53:25 [info] 18596#13116: OS: 260200 build:9200, "", suite:300, type:1
+2026/03/12 21:53:25 [notice] 18596#13116: create thread 24668
+2026/03/12 21:53:25 [notice] 18596#13116: create thread 24668
+2026/03/12 21:53:25 [notice] 18596#13116: create thread 7028
+2026/03/12 21:53:25 [notice] 18596#13116: create thread 7028
+2026/03/12 21:53:25 [notice] 18596#13116: create thread 14160
+2026/03/12 21:53:25 [notice] 18596#13116: create thread 14160
+2026/03/12 21:57:28 [info] 18596#24668: *1 client 127.0.0.1 closed keepalive connection
+2026/03/12 22:07:44 [info] 18596#24668: *3 client 192.168.31.38 closed keepalive connection
+2026/03/13 22:35:32 [info] 18596#24668: *137 client prematurely closed connection, so upstream connection is closed too while connecting to upstream, client: 127.0.0.1, server: playwuxinfashi.xyz, request: "GET /api/category/first HTTP/1.1", upstream: "http://127.0.0.1:8080/api/category/first", host: "197716cd.r7.cpolar.cn", referrer: "http://197716cd.r7.cpolar.cn/"
+2026/03/13 22:35:33 [info] 18596#24668: *139 client prematurely closed connection, so upstream connection is closed too while connecting to upstream, client: 127.0.0.1, server: playwuxinfashi.xyz, request: "GET /api/product/hot?limit=4 HTTP/1.1", upstream: "http://127.0.0.1:8080/api/product/hot?limit=4", host: "197716cd.r7.cpolar.cn", referrer: "http://197716cd.r7.cpolar.cn/"
+2026/03/13 22:35:33 [info] 18596#24668: *141 client prematurely closed connection, so upstream connection is closed too while connecting to upstream, client: 127.0.0.1, server: playwuxinfashi.xyz, request: "GET /favicon.ico HTTP/1.1", upstream: "http://127.0.0.1:8080/favicon.ico", host: "197716cd.r7.cpolar.cn", referrer: "http://197716cd.r7.cpolar.cn/"
